@@ -13,6 +13,20 @@ body:before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;pointer-even
 .sf{position:fixed;top:-20px;border-radius:50%;background:#fff;opacity:.8;pointer-events:none;animation:fall linear infinite;z-index:0}
 @keyframes fall{to{transform:translate(20px,110vh)}}
 header,.panel,.scene{position:relative;z-index:1}
+/* ---- premium wallpaper (uses wallpaper.jpg when present) ---- */
+.art-top,.art-bottom,.snowbase{display:none;pointer-events:none}
+body.has-art{background:linear-gradient(#0f2c9a 0%,#0a1f7a 55%,#ecf3ff 100%);padding-bottom:0}
+body.has-art:before{opacity:.35}
+body.has-art .lights,body.has-art .scene{display:none}
+body.has-art .art-top{display:block;position:absolute;top:0;left:0;right:0;z-index:0;padding-top:52.6%;background:url(wallpaper.jpg) 0 0/100% auto no-repeat;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);animation:breathe 5s ease-in-out infinite alternate}
+body.has-art .art-bottom{display:block;position:relative;z-index:1;margin:14px -14px 0;padding-top:67.8%;background:url(wallpaper.jpg) 0 100%/100% auto no-repeat;-webkit-mask-image:linear-gradient(transparent,#000 16%);mask-image:linear-gradient(transparent,#000 16%)}
+body.has-art .snowbase{display:block;position:relative;z-index:1;height:84px;margin:0 -14px;background:#ecf3ff}
+body.has-art header{margin-bottom:44px}
+@keyframes breathe{from{filter:brightness(.97) saturate(1)}to{filter:brightness(1.13) saturate(1.18)}}
+.glow{position:absolute;width:30%;padding-top:30%;border-radius:50%;background:radial-gradient(circle,#ffe39acc,#ff9a2a66 38%,transparent 68%);-webkit-mix-blend-mode:screen;mix-blend-mode:screen;animation:flick 1.3s ease-in-out infinite alternate}.glow.g2{animation-duration:1.7s;animation-delay:-.6s}
+@keyframes flick{from{opacity:.45;transform:translate(-50%,-50%) scale(.88)}to{opacity:1;transform:translate(-50%,-50%) scale(1.12)}}
+.sp{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px #fff;animation:twk 2.4s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:.1;transform:scale(.6)}50%{opacity:1;transform:scale(1.4)}}
 svg{display:block;flex:none}
 header{display:flex;align-items:center;margin-bottom:18px;color:#fff}header>*{margin-right:10px}header>*:last-child{margin-right:0}
 header small{display:block;opacity:.8;font-size:12px}header b{font-size:17px}header>div:nth-child(2){flex:1;min-width:0}
@@ -62,7 +76,7 @@ code{background:#e6edff;padding:2px 6px;border-radius:6px;font-size:13px}.acts{d
 .note{background:#fff7dc;border:1px solid #f2d98a;border-radius:16px;padding:12px;margin-bottom:12px;color:#6b4a00;font-size:14px}
 .spin{width:26px;height:26px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;margin:0 auto 12px;animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
 </style></head><body>
-<div class="lights"></div>
+<div class="lights"></div><div class="art-top" id="at"></div>
 <div id="app"><div class="gate"><div class="spin"></div><p style="color:#fff">Loading</p></div></div>
 <script>
 const API="https://yvdnzxvdmdtouczfonqd.supabase.co/functions/v1/api",TAPI="https://yvdnzxvdmdtouczfonqd.supabase.co/functions/v1/tasks";
@@ -76,6 +90,9 @@ const T={promo:"Promo code",referral:"Referral reward",task:"Task reward",withdr
 const $=s=>document.querySelector(s),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),val=s=>{const e=$(s);return e?e.value:""};
 const cur=()=>S.cfg.currency,money=n=>cur()+Number(n).toLocaleString();
 for(let i=0;i<16;i++){const f=document.createElement("div"),s=3+Math.random()*5;f.className="sf";f.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${9+Math.random()*10}s;animation-delay:-${Math.random()*14}s`;document.body.appendChild(f)}
+/* twinkling sparkles over the wallpaper, and wallpaper detection */
+for(let i=0;i<16;i++){const s=document.createElement("i");s.className="sp";s.style.cssText=`left:${4+Math.random()*92}%;top:${6+Math.random()*80}%;animation-delay:-${Math.random()*3}s;animation-duration:${1.8+Math.random()*2}s`;$("#at").appendChild(s)}
+(function(){const im=new Image();im.onload=function(){document.body.classList.add("has-art")};im.src="wallpaper.jpg"})();
 function scene(){let t="";[[10,34],[48,50],[92,38],[140,56],[190,40],[236,52],[284,36],[326,46]].forEach(([x,h])=>t+=`<path d="M${x} 60 ${x+15} ${60-h} ${x+30} 60z"/>`);return `<svg viewBox="0 0 360 70" width="100%" height="70"><g fill="#0a2272" opacity=".9">${t}</g><path d="M0 62c50-12 110-14 180-6s130 6 180-4v18H0z" fill="#fff"/><circle cx="60" cy="14" r="1.8" fill="#ffd24d"/><circle cx="250" cy="10" r="1.8" fill="#ffd24d"/></svg>`}
 /* ---- device id (works even on old or restricted webviews) ---- */
 function weak(t){let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=((a*33)^c)|0;b=(b*31+c)|0}return("00000000"+(a>>>0).toString(16)).slice(-8)+("00000000"+(b>>>0).toString(16)).slice(-8)}
@@ -100,7 +117,7 @@ async function boot(){$("#app").innerHTML='<div class="gate"><div class="spin"><
 function avatar(u,c=""){return `<div class="av ${c}">${u.photo_url?`<img src="${esc(u.photo_url)}">`:esc((u.first_name||"X")[0].toUpperCase())}</div>`}
 function render(){const u=S.user,main=["home","tasks","invite","wallet"],hi=main.includes(tab)?tab:"more";
  const nav=[["home","home","Home"],["tasks","tasks","Tasks"],["invite","invite","Invite"],["wallet","wallet","Wallet"],["more","menu","More"]];
- $("#app").innerHTML=`<header>${avatar(u)}<div><small>Welcome back</small><b>${esc(u.first_name||"Friend")}</b></div><div class="chip">${I("coin",18)}${money(u.balance)}</div></header><div class="panel" id="v"></div><div class="scene">${scene()}</div>
+ $("#app").innerHTML=`<header>${avatar(u)}<div><small>Welcome back</small><b>${esc(u.first_name||"Friend")}</b></div><div class="chip">${I("coin",18)}${money(u.balance)}</div></header><div class="panel" id="v"></div><div class="art-bottom"><i class="glow" style="left:15%;top:13%"></i><i class="glow g2" style="left:87%;top:14.5%"></i></div><div class="snowbase"></div><div class="scene">${scene()}</div>
  <nav>${nav.map(n=>`<a class="${hi==n[0]?"on":""} ${n[0]=="invite"?"fab":""}" onclick="tab='${n[0]}';render()"><i>${I(n[1],n[0]=="invite"?30:22)}</i>${n[2]}</a>`).join("")}</nav>`;
  ({home,tasks,invite,wallet,more,profile,promo,admin})[tab]()}
 const tile=(i,l,s,o,c="")=>`<button class="tile" onclick="${o}"><span class="ic ${c}">${I(i)}</span><b>${l}</b><span class="mut">${s}</span></button>`;
