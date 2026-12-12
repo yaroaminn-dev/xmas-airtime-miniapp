@@ -10,27 +10,29 @@ body{background:var(--bg);color:var(--txt);font:15px/1.45 Georgia,'Times New Rom
 h1,h2,.num{font-family:Georgia,serif}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.av{width:52px;height:52px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:22px;overflow:hidden;border:2px solid var(--gold)}
+.av{width:52px;height:52px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:22px;overflow:hidden;border:2px solid var(--gold);flex:none}
+.av.lg{width:84px;height:84px;font-size:36px;margin:0 auto 10px}
 .av img{width:100%;height:100%;object-fit:cover}
 .tag{display:inline-block;background:var(--gold);color:#3a2a00;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:700;font-family:system-ui}
 .bal{background:linear-gradient(135deg,var(--red),#8f1d33);border-radius:20px;padding:22px;margin-bottom:12px;position:relative;overflow:hidden}
 .bal small{opacity:.85;font-family:system-ui}.bal .num{font-size:40px;color:#fff;letter-spacing:-1px}
 .bal:after{content:"❄";position:absolute;right:-8px;top:-18px;font-size:110px;opacity:.12}
-input,select{width:100%;background:#0b211a;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;font:inherit;margin:6px 0}
+input,select,textarea{width:100%;background:#0b211a;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;font:inherit;margin:6px 0}
 button{background:var(--gold);color:#3a2a00;border:0;border-radius:12px;padding:12px 16px;font:700 15px system-ui;width:100%;margin-top:6px}
 button.sec{background:transparent;color:var(--gold);border:1px solid var(--gold)}button.sm{width:auto;padding:6px 12px;font-size:13px;margin:0}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0a1f18;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav a{flex:1;text-align:center;padding:12px 0;color:var(--mut);font:600 12px system-ui}nav a.on{color:var(--gold)}
-.row{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.row:last-child{border:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.row:last-child{border:0}
 .mut{color:var(--mut);font-size:13px}.pos{color:#7fe3a1}.neg{color:#ff8a9a}
 .gate{text-align:center;padding:60px 10px}.gate .big{font-size:56px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats div{background:#0b211a;border-radius:12px;padding:12px}.stats b{display:block;font-size:22px;color:var(--gold)}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;z-index:9;max-width:90%}
 code{background:#0b211a;padding:2px 6px;border-radius:6px;font-size:13px}
+.acts{display:flex;gap:6px;flex:none}
 </style></head><body>
 <div id="app"><div class="gate"><div class="big">🎄</div><p>Loading…</p></div></div>
 <script>
-const API="https://yvdnzxvdmdtouczfonqd.supabase.co/functions/v1/api";
+const API="https://yvdnzxvdmdtouczfonqd.supabase.co/functions/v1/api",TAPI="https://yvdnzxvdmdtouczfonqd.supabase.co/functions/v1/tasks";
 const tg=window.Telegram.WebApp;tg.ready();tg.expand();
 let S={},tab="home";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -38,19 +40,29 @@ const cur=()=>S.cfg.currency;
 async function sha(t){return[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function device(){let id=localStorage.getItem("xa_dev");if(!id){id=crypto.randomUUID();localStorage.setItem("xa_dev",id)}
  const t=[screen.width*devicePixelRatio,screen.height*devicePixelRatio,navigator.hardwareConcurrency,navigator.platform,Intl.DateTimeFormat().resolvedOptions().timeZone].join("|");return sha(id+t)}
-function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
-async function api(action,p={}){const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action,initData:tg.initData,...p})});const j=await r.json();if(j.error)throw new Error(j.error);return j}
-async function call(action,p,ok){try{const r=await api(action,p);if(ok)toast(ok);return r}catch(e){toast(e.message);throw e}}
+function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
+async function api(action,p={},url=API){const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action,initData:tg.initData,...p})});const j=await r.json();if(j.error)throw new Error(j.error);return j}
+async function call(action,p,ok,url){try{const r=await api(action,p,url);if(ok)toast(ok);return r}catch(e){toast(e.message);throw e}}
 function fatal(m,icon="🚫"){$("#app").innerHTML=`<div class="gate"><div class="big">${icon}</div><h2>${esc(m)}</h2></div>`}
 async function boot(){try{S=await api("init",{device:await device()})}catch(e){return fatal(e.message)}
  if(!S.joined){const ch=S.cfg.channel.replace("@","");$("#app").innerHTML=`<div class="gate"><div class="big">🔔</div><h2>Join our channel to unlock Xmas Airtime</h2><p class="mut" style="margin:10px 0 18px">Membership is checked automatically.</p><button onclick="tg.openTelegramLink('https://t.me/${esc(ch)}')">Join channel</button><button class="sec" onclick="boot()">I've joined, verify me</button></div>`;return}
  render()}
-function render(){const u=S.user,tabs=[["home","Home"],["earn","Earn"],["wallet","Wallet"]];if(S.isAdmin)tabs.push(["admin","Admin"]);
+function render(){const tabs=[["home","Home"],["tasks","Tasks"],["earn","Earn"],["wallet","Wallet"],["profile","Profile"]];if(S.isAdmin)tabs.push(["admin","Admin"]);
  $("#app").innerHTML=`<div id="v"></div><nav>${tabs.map(t=>`<a class="${tab==t[0]?"on":""}" onclick="tab='${t[0]}';render()">${t[1]}</a>`).join("")}</nav>`;
- ({home,earn,wallet,admin})[tab]()}
-function home(){const u=S.user;$("#v").innerHTML=`<div class="top"><div class="av">${u.photo_url?`<img src="${esc(u.photo_url)}">`:"🎅"}</div><div><h2>${esc(u.first_name||"Friend")}</h2><span class="tag">${esc(u.tag)}</span> <span class="mut">${u.username?"@"+esc(u.username):""}</span></div></div>
+ ({home,tasks,earn,wallet,profile,admin})[tab]()}
+function avatar(u,c=""){return `<div class="av ${c}">${u.photo_url?`<img src="${esc(u.photo_url)}">`:"🎅"}</div>`}
+function home(){const u=S.user;$("#v").innerHTML=`<div class="top">${avatar(u)}<div><h2>${esc(u.first_name||"Friend")}</h2><span class="tag">${esc(u.tag)}</span></div></div>
 <div class="bal"><small>Your balance</small><div class="num">${cur()}${Number(u.balance).toLocaleString()}</div></div>
-<div class="stats"><div><b>${u.referral_count}</b><span class="mut">Friends invited</span></div><div><b>${cur()}${S.cfg.referral_reward}</b><span class="mut">Per referral</span></div></div>`}
+<div class="stats"><div><b>${u.referral_count}</b><span class="mut">Friends invited</span></div><div><b>${cur()}${S.cfg.referral_reward}</b><span class="mut">Per referral</span></div></div>
+<button style="margin-top:12px" onclick="tab='tasks';render()">Do tasks &amp; earn 🎁</button>`}
+async function tasks(){$("#v").innerHTML=`<h2 style="margin-bottom:10px">Tasks</h2><div id="tl" class="mut">Loading…</div>`;
+ let r;try{r=await api("tasks_list",{},TAPI)}catch(e){$("#tl").textContent=e.message;return}
+ $("#tl").outerHTML=r.tasks.map(t=>`<div class="card"><div class="row" style="border:0;padding:0"><span><b>${esc(t.title)}</b><br><span class="mut">Reward ${cur()}${t.reward}</span></span>${t.done?'<span class="pos">✓ Done</span>':""}</div>${t.done?"":`<button onclick="tg.openTelegramLink('https://t.me/${esc(t.channel.replace("@",""))}')">Join ${esc(t.channel)}</button><button class="sec" onclick="verifyTask(${t.id})">Verify &amp; claim</button>`}</div>`).join("")||'<p class="mut">No tasks right now. Check back soon!</p>'}
+async function verifyTask(id){const r=await call("task_verify",{id},null,TAPI);toast(`+${cur()}${r.reward} earned`);S={...S,...await api("init",{device:await device()})};tasks()}
+function profile(){const u=S.user;$("#v").innerHTML=`<div class="card" style="text-align:center">${avatar(u,"lg")}<h2>${esc(u.first_name||"Friend")}</h2><span class="tag">${esc(u.tag)}</span><div class="mut" style="margin-top:4px">${u.username?"@"+esc(u.username):""}</div></div>
+<div class="bal"><small>Balance</small><div class="num">${cur()}${Number(u.balance).toLocaleString()}</div></div>
+<div class="card"><div class="row"><span class="mut">User ID</span><span>${u.id}</span></div><div class="row"><span class="mut">Member since</span><span>${new Date(u.created_at).toLocaleDateString()}</span></div><div class="row"><span class="mut">Friends invited</span><span>${u.referral_count}</span></div><div class="row"><span class="mut">Channel</span><span class="pos">✓ Joined</span></div><div class="row"><span class="mut">Device</span><span class="pos">✓ Verified</span></div></div>
+<div class="card"><h2>Your invite link</h2><input readonly value="${esc(S.link)}" onclick="this.select()"><button onclick="navigator.clipboard.writeText(S.link);toast('Link copied')">Copy link</button></div>`}
 function earn(){$("#v").innerHTML=`<div class="card"><h2>Promo code</h2><input id="pc" placeholder="Enter code" autocapitalize="characters"><button onclick="redeem()">Redeem</button></div>
 <div class="card"><h2>Invite friends</h2><p class="mut">Earn ${cur()}${S.cfg.referral_reward} when a friend joins the channel.</p><input readonly value="${esc(S.link)}" onclick="this.select()"><button onclick="navigator.clipboard.writeText(S.link);toast('Link copied')">Copy link</button><button class="sec" onclick="tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(S.link)+'&text='+encodeURIComponent('Claim free airtime this Xmas 🎄'))">Share</button></div>`}
 async function redeem(){const r=await call("redeem",{code:$("#pc").value});await refresh();toast(`+${cur()}${r.reward} added`)}
@@ -62,9 +74,14 @@ async function wallet(){const days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],c
 async function withdraw(){await call("withdraw",{amount:$("#wa").value,phone:$("#wp").value,network:$("#wn").value},"Request sent");await refresh()}
 /* ---- Admin ---- */
 async function admin(){const st=await api("admin_stats");$("#v").innerHTML=`<div class="stats"><div><b>${st.users}</b>Users</div><div><b>${st.joined}</b>In channel</div><div><b>${st.pending}</b>Pending payouts</div><div><b>${st.promos}</b>Promo codes</div></div>
-<div class="card" style="margin-top:12px"><button class="sec" onclick="aSettings()">Settings &amp; bot</button><button class="sec" onclick="aPromo()">Promo codes</button><button class="sec" onclick="aWd()">Withdrawals</button><button class="sec" onclick="aUsers()">Users</button><button class="sec" onclick="aAdmins()">Admins</button></div><div id="ad"></div>`}
+<div class="card" style="margin-top:12px"><button class="sec" onclick="aTasks()">Tasks &amp; channels</button><button class="sec" onclick="aSettings()">Settings &amp; bot</button><button class="sec" onclick="aPromo()">Promo codes</button><button class="sec" onclick="aWd()">Withdrawals</button><button class="sec" onclick="aUsers()">Users</button><button class="sec" onclick="aAdmins()">Admins</button></div><div id="ad"></div>`}
+async function aTasks(){const r=await api("admin_task_list",{},TAPI);$("#ad").innerHTML=`<div class="card"><h2>Add task channels</h2><p class="mut">One channel per line. Optional reward after a space, e.g. <code>@mychannel 50</code>. The bot must be an admin of each channel.</p><textarea id="tl_lines" rows="5" placeholder="@channel1 50&#10;@channel2 100&#10;@channel3"></textarea><input id="tl_r" type="number" placeholder="Default reward (used when none given)"><button onclick="addTasks()">Add tasks</button></div>
+ <div class="card"><h2>All tasks</h2>${r.tasks.map(t=>`<div class="row"><span>${esc(t.channel)}<br><span class="mut">${cur()}${t.reward} · ${t.task_completions[0]?.count||0} done${t.active?"":" · off"}</span></span><span class="acts"><button class="sm sec" onclick="tgTask(${t.id},${!t.active})">${t.active?"Disable":"Enable"}</button><button class="sm sec" onclick="delTask(${t.id})">✕</button></span></div>`).join("")||'<p class="mut">No tasks yet.</p>'}</div>`}
+async function addTasks(){const r=await call("admin_task_add",{lines:$("#tl_lines").value,reward:$("#tl_r").value},null,TAPI);await aTasks();toast(`${r.added} task(s) added`+(r.warn.length?` — make the bot admin of: ${r.warn.join(", ")}`:""))}
+async function tgTask(id,active){await call("admin_task_toggle",{id,active},null,TAPI);aTasks()}
+async function delTask(id){await call("admin_task_delete",{id},null,TAPI);aTasks()}
 async function aSettings(){const r=await api("admin_settings"),s=r.settings,f=(k,l,t="text")=>`<label class="mut">${l}</label><input id="s_${k}" type="${t}" value="${esc(s[k])}">`;
- $("#ad").innerHTML=`<div class="card"><h2>Settings</h2>${f("channel","Channel (@username, bot must be admin)")}${f("app_name","Mini App short name (for invite links)")}${f("currency","Currency symbol")}${f("referral_reward","Referral reward","number")}${f("welcome_bonus","Welcome bonus","number")}${f("min_withdrawal","Minimum withdrawal","number")}
+ $("#ad").innerHTML=`<div class="card"><h2>Settings</h2>${f("channel","Main channel (@username, bot must be admin)")}${f("app_name","Mini App short name (for invite links)")}${f("currency","Currency symbol")}${f("referral_reward","Referral reward","number")}${f("welcome_bonus","Welcome bonus","number")}${f("min_withdrawal","Minimum withdrawal","number")}
  <label class="mut">Withdrawal days (0=Sun … 6=Sat, comma separated)</label><input id="s_withdrawal_days" value="${s.withdrawal_days.join(",")}">
  <label class="mut">Withdrawals open</label><select id="s_withdrawal_open"><option value="true" ${s.withdrawal_open?"selected":""}>Open</option><option value="false" ${!s.withdrawal_open?"selected":""}>Closed</option></select>
  <label class="mut">Maintenance mode</label><select id="s_maintenance"><option value="false" ${!s.maintenance?"selected":""}>Off</option><option value="true" ${s.maintenance?"selected":""}>On</option></select>
@@ -72,11 +89,11 @@ async function aSettings(){const r=await api("admin_settings"),s=r.settings,f=(k
 async function saveSettings(){const g=k=>$("#s_"+k)?.value,n=k=>Number(g(k)),v={channel:g("channel"),app_name:g("app_name"),currency:g("currency"),referral_reward:n("referral_reward"),welcome_bonus:n("welcome_bonus"),min_withdrawal:n("min_withdrawal"),withdrawal_days:g("withdrawal_days").split(",").map(x=>Number(x.trim())).filter(x=>x>=0&&x<=6),withdrawal_open:g("withdrawal_open")=="true",maintenance:g("maintenance")=="true"};
  if(g("bot_token"))v.bot_token=g("bot_token");await call("admin_set",{values:v},"Settings saved")}
 async function aPromo(){const r=await api("admin_promo_list");$("#ad").innerHTML=`<div class="card"><h2>Generate codes</h2><input id="p_r" type="number" placeholder="Reward amount"><input id="p_m" type="number" placeholder="Uses per code (default 1)"><input id="p_c" type="number" placeholder="How many codes (default 1)"><input id="p_p" placeholder="Prefix (default XMAS)"><input id="p_d" type="number" placeholder="Expires in days (optional)"><button onclick="mkPromo()">Generate</button></div>
- <div class="card"><h2>Codes</h2>${r.promos.map(p=>`<div class="row"><span><code>${esc(p.code)}</code><br><span class="mut">${cur()}${p.reward} · ${p.uses}/${p.max_uses}</span></span><span><button class="sm sec" onclick="tgPromo('${p.code}',${!p.active})">${p.active?"Disable":"Enable"}</button> <button class="sm sec" onclick="delPromo('${p.code}')">✕</button></span></div>`).join("")||'<p class="mut">No codes yet.</p>'}</div>`}
+ <div class="card"><h2>Codes</h2>${r.promos.map(p=>`<div class="row"><span><code>${esc(p.code)}</code><br><span class="mut">${cur()}${p.reward} · ${p.uses}/${p.max_uses}</span></span><span class="acts"><button class="sm sec" onclick="tgPromo('${p.code}',${!p.active})">${p.active?"Disable":"Enable"}</button><button class="sm sec" onclick="delPromo('${p.code}')">✕</button></span></div>`).join("")||'<p class="mut">No codes yet.</p>'}</div>`}
 async function mkPromo(){const r=await call("admin_promo_create",{reward:$("#p_r").value,max_uses:$("#p_m").value,count:$("#p_c").value,prefix:$("#p_p").value,days:Number($("#p_d").value)||0},"Created");await aPromo();toast(r.codes.slice(0,3).join(", ")+(r.codes.length>3?"…":""))}
 async function tgPromo(c,a){await call("admin_promo_toggle",{code:c,active:a});aPromo()}
 async function delPromo(c){await call("admin_promo_delete",{code:c});aPromo()}
-async function aWd(){const r=await api("admin_wd_list",{status:"pending"});$("#ad").innerHTML=`<div class="card"><h2>Pending withdrawals</h2>${r.wd.map(w=>`<div class="row"><span>#${w.id} ${esc(w.users?.first_name||w.user_id)}<br><span class="mut">${esc(w.network)} ${esc(w.phone)} · ${cur()}${w.amount}</span></span><span><button class="sm" onclick="setWd(${w.id},'paid')">Paid</button> <button class="sm sec" onclick="setWd(${w.id},'rejected')">Reject</button></span></div>`).join("")||'<p class="mut">Nothing pending.</p>'}</div>`}
+async function aWd(){const r=await api("admin_wd_list",{status:"pending"});$("#ad").innerHTML=`<div class="card"><h2>Pending withdrawals</h2>${r.wd.map(w=>`<div class="row"><span>#${w.id} ${esc(w.users?.first_name||w.user_id)}<br><span class="mut">${esc(w.network)} ${esc(w.phone)} · ${cur()}${w.amount}</span></span><span class="acts"><button class="sm" onclick="setWd(${w.id},'paid')">Paid</button><button class="sm sec" onclick="setWd(${w.id},'rejected')">Reject</button></span></div>`).join("")||'<p class="mut">Nothing pending.</p>'}</div>`}
 async function setWd(id,status){await call("admin_wd_set",{id,status},"Updated");aWd()}
 async function aUsers(q=""){const r=await api("admin_users",{q});$("#ad").innerHTML=`<div class="card"><input id="uq" placeholder="Search @username or ID" value="${esc(q)}" onchange="aUsers(this.value)">${r.users.map(u=>`<div class="row"><span>${esc(u.first_name)} <span class="mut">${u.username?"@"+esc(u.username):u.id}</span><br><span class="mut">${cur()}${u.balance} · ${esc(u.tag)}${u.banned?" · banned":""}</span></span><span><button class="sm sec" onclick="uEdit(${u.id})">Edit</button></span></div>`).join("")}</div>`}
 async function uEdit(id){let a=prompt("Add/remove balance (e.g. 100 or -50), blank to skip:"),t=prompt("New tag (blank to skip):"),b=prompt("Type BAN, UNBAN, RESET (device) or leave blank:");
