@@ -4,73 +4,88 @@
 <title>Xmas Airtime</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#0e2a22;--card:#16382d;--line:#24503f;--red:#d6324a;--gold:#f2c14e;--txt:#f4efe3;--mut:#9db8aa}
+:root{--navy:#12286b;--blue:#1d3fae;--red:#d6182f;--gold:#f2c14e;--mut:#5a6fa8;--line:#dbe5ff}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--txt);font:15px/1.45 Georgia,'Times New Roman',serif;padding:16px 16px 90px;min-height:100vh}
-h1,h2,.num{font-family:Georgia,serif}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
-.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.av{width:52px;height:52px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:22px;overflow:hidden;border:2px solid var(--gold);flex:none}
-.av.lg{width:84px;height:84px;font-size:36px;margin:0 auto 10px}
-.av img{width:100%;height:100%;object-fit:cover}
+body{background:radial-gradient(ellipse at 50% 0%,#2352d8 0,#0f2c9a 40%,#061243 100%) fixed;color:var(--navy);font:15px/1.45 Georgia,'Times New Roman',serif;min-height:100vh;padding:34px 14px 120px;position:relative;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.8;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 140px,#fff,transparent),radial-gradient(2px 2px at 160px 70px,#cfe3ff,transparent),radial-gradient(1.5px 1.5px at 130px 190px,#fff,transparent);background-size:200px 200px}
+.lights{position:fixed;top:0;left:0;right:0;height:22px;z-index:5;pointer-events:none;background:radial-gradient(circle 4px at 14px 12px,#ffd24d 90%,transparent),radial-gradient(circle 4px at 42px 12px,#ff5a6e 90%,transparent);background-size:56px 22px;animation:tw 1.6s infinite alternate}
+@keyframes tw{from{opacity:.55}to{opacity:1}}
+.sf{position:fixed;top:-30px;color:#fff;opacity:.8;pointer-events:none;animation:fall linear infinite;z-index:0}
+@keyframes fall{to{transform:translateY(110vh) rotate(180deg)}}
+header,.panel,.scene{position:relative;z-index:1}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px;color:#fff}
+header small{display:block;opacity:.8;font-family:system-ui;font-size:12px}header b{font-size:17px}header>div:nth-child(2){flex:1;min-width:0}
+.chip{background:linear-gradient(135deg,var(--gold),#ffdf8a);color:#3a2a00;border-radius:99px;padding:6px 14px;font:800 15px system-ui;box-shadow:0 0 14px #f2c14e88}
+.av{width:46px;height:46px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:22px;overflow:hidden;border:2px solid #fff;flex:none}
+.av.lg{width:84px;height:84px;font-size:36px;margin:0 auto 10px;border-color:var(--gold)}.av img{width:100%;height:100%;object-fit:cover}
+.panel{background:linear-gradient(#fff,#dfeaff);border:3px solid #bcd6ff;border-radius:30px;padding:18px;box-shadow:0 0 28px #5aa0ff88,inset 0 0 22px #fff;min-height:300px}
+.panel:before{content:"🌿🍒";position:absolute;top:-16px;left:-4px;font-size:26px}.panel:after{content:"🍒🌿";position:absolute;top:-16px;right:-4px;font-size:26px}
+.scene{text-align:center;font-size:40px;letter-spacing:2px;margin-top:14px;filter:drop-shadow(0 4px 6px #0006)}
+h2{color:var(--navy)}
+.card{background:#fff;border:1px solid #cfdcff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #1d3fae14}
 .tag{display:inline-block;background:var(--gold);color:#3a2a00;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:700;font-family:system-ui}
-.bal{background:linear-gradient(135deg,var(--red),#8f1d33);border-radius:20px;padding:22px;margin-bottom:12px;position:relative;overflow:hidden}
-.bal small{opacity:.85;font-family:system-ui}.bal .num{font-size:40px;color:#fff;letter-spacing:-1px}
-.bal:after{content:"❄";position:absolute;right:-8px;top:-18px;font-size:110px;opacity:.12}
-input,select,textarea{width:100%;background:#0b211a;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;font:inherit;margin:6px 0}
-button{background:var(--gold);color:#3a2a00;border:0;border-radius:12px;padding:12px 16px;font:700 15px system-ui;width:100%;margin-top:6px}
-button.sec{background:transparent;color:var(--gold);border:1px solid var(--gold)}button.sm{width:auto;padding:6px 12px;font-size:13px;margin:0}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0a1f18;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav a{flex:1;text-align:center;padding:12px 0;color:var(--mut);font:600 12px system-ui}nav a.on{color:var(--gold)}
+.bal{background:linear-gradient(135deg,#e8243c,#a50f26);border-radius:20px;padding:20px;margin-bottom:12px;position:relative;overflow:hidden;color:#fff}
+.bal small{opacity:.9;font-family:system-ui}.bal .num{font-size:38px;letter-spacing:-1px}.bal:after{content:"❄";position:absolute;right:-8px;top:-18px;font-size:110px;opacity:.15}
+input,select,textarea{width:100%;background:#f2f6ff;border:1px solid #c5d3ff;color:var(--navy);border-radius:12px;padding:12px;font:inherit;margin:6px 0}
+button{background:linear-gradient(#ee2c44,#c4122a);color:#fff;border:0;border-radius:14px;padding:12px 16px;font:700 15px system-ui;width:100%;margin-top:6px;box-shadow:0 3px 0 #8f0c1e}
+button.sec{background:transparent;color:var(--blue);border:1.5px solid var(--blue);box-shadow:none}button.sm{width:auto;padding:6px 12px;font-size:13px;margin:0}
+nav{position:fixed;bottom:10px;left:10px;right:10px;z-index:6;display:flex;align-items:flex-end;background:#fff;border-radius:30px;border:2px solid #9cc4ff;box-shadow:0 0 22px #5aa0ffaa;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav a{flex:1;text-align:center;color:var(--blue);font:800 12px system-ui}nav a i{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 1px;font-style:normal;font-size:22px;border-radius:50%}
+nav a.on i{background:#d3e6ff;box-shadow:0 0 12px #5aa0ff}
+nav a.fab{color:var(--red);margin-top:-30px}nav a.fab i{width:64px;height:64px;background:linear-gradient(#ee2c44,#b8102a);border:3px solid #fff;box-shadow:0 4px 14px #d6182f99;font-size:28px;color:#fff}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.row:last-child{border:0}
-.mut{color:var(--mut);font-size:13px}.pos{color:#7fe3a1}.neg{color:#ff8a9a}
-.gate{text-align:center;padding:60px 10px}.gate .big{font-size:56px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats div{background:#0b211a;border-radius:12px;padding:12px}.stats b{display:block;font-size:22px;color:var(--gold)}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;z-index:9;max-width:90%}
-code{background:#0b211a;padding:2px 6px;border-radius:6px;font-size:13px}
-.acts{display:flex;gap:6px;flex:none}
+.mut{color:var(--mut);font-size:13px}.pos{color:#0a8f4d;font-weight:700}.neg{color:var(--red)}
+.gate{text-align:center;padding:50px 14px}.gate .big{font-size:56px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats div{background:#eaf1ff;border-radius:12px;padding:12px}.stats b{display:block;font-size:22px;color:var(--red)}
+.toast{position:fixed;top:30px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;z-index:20;max-width:90%;box-shadow:0 4px 18px #0005}
+code{background:#e6edff;padding:2px 6px;border-radius:6px;font-size:13px}.acts{display:flex;gap:6px;flex:none}
+.menu{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;color:var(--navy);border:1px solid #cfdcff;box-shadow:none;font-size:16px;padding:14px}.menu b{font-size:22px}
 </style></head><body>
-<div id="app"><div class="gate"><div class="big">🎄</div><p>Loading…</p></div></div>
+<div class="lights"></div>
+<div id="app"><div class="gate"><div class="big">🎄</div><p style="color:#fff">Loading…</p></div></div>
 <script>
 const API="https://yvdnzxvdmdtouczfonqd.supabase.co/functions/v1/api",TAPI="https://yvdnzxvdmdtouczfonqd.supabase.co/functions/v1/tasks";
 const tg=window.Telegram.WebApp;tg.ready();tg.expand();
 let S={},tab="home";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cur=()=>S.cfg.currency;
+for(let i=0;i<14;i++){const f=document.createElement("div");f.className="sf";f.textContent="❄";f.style.cssText=`left:${Math.random()*100}%;font-size:${10+Math.random()*16}px;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*12}s`;document.body.appendChild(f)}
 async function sha(t){return[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function device(){let id=localStorage.getItem("xa_dev");if(!id){id=crypto.randomUUID();localStorage.setItem("xa_dev",id)}
  const t=[screen.width*devicePixelRatio,screen.height*devicePixelRatio,navigator.hardwareConcurrency,navigator.platform,Intl.DateTimeFormat().resolvedOptions().timeZone].join("|");return sha(id+t)}
 function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
 async function api(action,p={},url=API){const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action,initData:tg.initData,...p})});const j=await r.json();if(j.error)throw new Error(j.error);return j}
 async function call(action,p,ok,url){try{const r=await api(action,p,url);if(ok)toast(ok);return r}catch(e){toast(e.message);throw e}}
-function fatal(m,icon="🚫"){$("#app").innerHTML=`<div class="gate"><div class="big">${icon}</div><h2>${esc(m)}</h2></div>`}
+function fatal(m,icon="🚫"){$("#app").innerHTML=`<div class="panel gate"><div class="big">${icon}</div><h2>${esc(m)}</h2></div>`}
 async function boot(){try{S=await api("init",{device:await device()})}catch(e){return fatal(e.message)}
- if(!S.joined){const ch=S.cfg.channel.replace("@","");$("#app").innerHTML=`<div class="gate"><div class="big">🔔</div><h2>Join our channel to unlock Xmas Airtime</h2><p class="mut" style="margin:10px 0 18px">Membership is checked automatically.</p><button onclick="tg.openTelegramLink('https://t.me/${esc(ch)}')">Join channel</button><button class="sec" onclick="boot()">I've joined, verify me</button></div>`;return}
+ if(!S.joined){const ch=S.cfg.channel.replace("@","");$("#app").innerHTML=`<div class="panel gate"><div class="big">🔔</div><h2>Join our channel to unlock Xmas Airtime</h2><p class="mut" style="margin:10px 0 18px">Membership is checked automatically.</p><button onclick="tg.openTelegramLink('https://t.me/${esc(ch)}')">Join channel</button><button class="sec" onclick="boot()">I've joined, verify me</button></div>`;return}
  render()}
-function render(){const tabs=[["home","Home"],["tasks","Tasks"],["earn","Earn"],["wallet","Wallet"],["profile","Profile"]];if(S.isAdmin)tabs.push(["admin","Admin"]);
- $("#app").innerHTML=`<div id="v"></div><nav>${tabs.map(t=>`<a class="${tab==t[0]?"on":""}" onclick="tab='${t[0]}';render()">${t[1]}</a>`).join("")}</nav>`;
- ({home,tasks,earn,wallet,profile,admin})[tab]()}
 function avatar(u,c=""){return `<div class="av ${c}">${u.photo_url?`<img src="${esc(u.photo_url)}">`:"🎅"}</div>`}
-function home(){const u=S.user;$("#v").innerHTML=`<div class="top">${avatar(u)}<div><h2>${esc(u.first_name||"Friend")}</h2><span class="tag">${esc(u.tag)}</span></div></div>
-<div class="bal"><small>Your balance</small><div class="num">${cur()}${Number(u.balance).toLocaleString()}</div></div>
+function render(){const u=S.user,main=["home","tasks","invite","wallet"],hi=main.includes(tab)?tab:"more";
+ const nav=[["home","🏠","Home"],["tasks","✅","Tasks"],["invite","👥","Invite"],["wallet","👛","Wallet"],["more","☰","More"]];
+ $("#app").innerHTML=`<header>${avatar(u)}<div><small>Welcome</small><b>${esc(u.first_name||"Friend")}</b></div><div class="chip">${cur()}${Number(u.balance).toLocaleString()}</div></header><div class="panel" id="v"></div><div class="scene">🎄🕯️🎅🎁🕯️🎄</div>
+ <nav>${nav.map(n=>`<a class="${hi==n[0]?"on":""} ${n[0]=="invite"?"fab":""}" onclick="tab='${n[0]}';render()"><i>${n[1]}</i>${n[2]}</a>`).join("")}</nav>`;
+ ({home,tasks,invite,wallet,more,profile,promo,admin})[tab]()}
+function home(){const u=S.user;$("#v").innerHTML=`<div class="bal"><small>Your balance</small><div class="num">${cur()}${Number(u.balance).toLocaleString()}</div><span class="tag">${esc(u.tag)}</span></div>
 <div class="stats"><div><b>${u.referral_count}</b><span class="mut">Friends invited</span></div><div><b>${cur()}${S.cfg.referral_reward}</b><span class="mut">Per referral</span></div></div>
-<button style="margin-top:12px" onclick="tab='tasks';render()">Do tasks &amp; earn 🎁</button>`}
+<button style="margin-top:12px" onclick="tab='tasks';render()">Do tasks &amp; earn 🎁</button><button class="sec" onclick="tab='promo';render()">Redeem a promo code</button>`}
 async function tasks(){$("#v").innerHTML=`<h2 style="margin-bottom:10px">Tasks</h2><div id="tl" class="mut">Loading…</div>`;
  let r;try{r=await api("tasks_list",{},TAPI)}catch(e){$("#tl").textContent=e.message;return}
  $("#tl").outerHTML=r.tasks.map(t=>`<div class="card"><div class="row" style="border:0;padding:0"><span><b>${esc(t.title)}</b><br><span class="mut">Reward ${cur()}${t.reward}</span></span>${t.done?'<span class="pos">✓ Done</span>':""}</div>${t.done?"":`<button onclick="tg.openTelegramLink('https://t.me/${esc(t.channel.replace("@",""))}')">Join ${esc(t.channel)}</button><button class="sec" onclick="verifyTask(${t.id})">Verify &amp; claim</button>`}</div>`).join("")||'<p class="mut">No tasks right now. Check back soon!</p>'}
-async function verifyTask(id){const r=await call("task_verify",{id},null,TAPI);toast(`+${cur()}${r.reward} earned`);S={...S,...await api("init",{device:await device()})};tasks()}
-function profile(){const u=S.user;$("#v").innerHTML=`<div class="card" style="text-align:center">${avatar(u,"lg")}<h2>${esc(u.first_name||"Friend")}</h2><span class="tag">${esc(u.tag)}</span><div class="mut" style="margin-top:4px">${u.username?"@"+esc(u.username):""}</div></div>
-<div class="bal"><small>Balance</small><div class="num">${cur()}${Number(u.balance).toLocaleString()}</div></div>
-<div class="card"><div class="row"><span class="mut">User ID</span><span>${u.id}</span></div><div class="row"><span class="mut">Member since</span><span>${new Date(u.created_at).toLocaleDateString()}</span></div><div class="row"><span class="mut">Friends invited</span><span>${u.referral_count}</span></div><div class="row"><span class="mut">Channel</span><span class="pos">✓ Joined</span></div><div class="row"><span class="mut">Device</span><span class="pos">✓ Verified</span></div></div>
-<div class="card"><h2>Your invite link</h2><input readonly value="${esc(S.link)}" onclick="this.select()"><button onclick="navigator.clipboard.writeText(S.link);toast('Link copied')">Copy link</button></div>`}
-function earn(){$("#v").innerHTML=`<div class="card"><h2>Promo code</h2><input id="pc" placeholder="Enter code" autocapitalize="characters"><button onclick="redeem()">Redeem</button></div>
-<div class="card"><h2>Invite friends</h2><p class="mut">Earn ${cur()}${S.cfg.referral_reward} when a friend joins the channel.</p><input readonly value="${esc(S.link)}" onclick="this.select()"><button onclick="navigator.clipboard.writeText(S.link);toast('Link copied')">Copy link</button><button class="sec" onclick="tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(S.link)+'&text='+encodeURIComponent('Claim free airtime this Xmas 🎄'))">Share</button></div>`}
+async function verifyTask(id){const r=await call("task_verify",{id},null,TAPI);toast(`+${cur()}${r.reward} earned`);await refresh()}
+function invite(){const u=S.user;$("#v").innerHTML=`<div style="text-align:center"><div style="font-size:46px">🎁</div><h2>Invite friends</h2><p class="mut">Earn ${cur()}${S.cfg.referral_reward} when a friend joins the channel.</p></div>
+<div class="stats" style="margin:12px 0"><div><b>${u.referral_count}</b><span class="mut">Friends invited</span></div><div><b>${cur()}${S.cfg.referral_reward}</b><span class="mut">Per friend</span></div></div>
+<input readonly value="${esc(S.link)}" onclick="this.select()"><button onclick="navigator.clipboard.writeText(S.link);toast('Link copied')">Copy link</button><button class="sec" onclick="tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(S.link)+'&text='+encodeURIComponent('Claim free airtime this Xmas 🎄'))">Share with friends</button>`}
+function more(){$("#v").innerHTML=`<h2 style="margin-bottom:10px">More</h2><button class="menu" onclick="tab='profile';render()"><b>👤</b>My profile</button><button class="menu" onclick="tab='promo';render()"><b>🎟️</b>Promo code</button>${S.isAdmin?`<button class="menu" onclick="tab='admin';render()"><b>🛠️</b>Admin panel</button>`:""}`}
+function promo(){$("#v").innerHTML=`<h2>Promo code</h2><p class="mut">Enter a code to add airtime rewards to your balance.</p><input id="pc" placeholder="Enter code" autocapitalize="characters"><button onclick="redeem()">Redeem</button>`}
 async function redeem(){const r=await call("redeem",{code:$("#pc").value});await refresh();toast(`+${cur()}${r.reward} added`)}
 async function refresh(){S={...S,...await api("init",{device:await device()})};render()}
+function profile(){const u=S.user;$("#v").innerHTML=`<div style="text-align:center;margin-bottom:12px">${avatar(u,"lg")}<h2>${esc(u.first_name||"Friend")}</h2><span class="tag">${esc(u.tag)}</span><div class="mut" style="margin-top:4px">${u.username?"@"+esc(u.username):""}</div></div>
+<div class="card"><div class="row"><span class="mut">User ID</span><span>${u.id}</span></div><div class="row"><span class="mut">Member since</span><span>${new Date(u.created_at).toLocaleDateString()}</span></div><div class="row"><span class="mut">Balance</span><span>${cur()}${Number(u.balance).toLocaleString()}</span></div><div class="row"><span class="mut">Friends invited</span><span>${u.referral_count}</span></div><div class="row"><span class="mut">Channel</span><span class="pos">✓ Joined</span></div><div class="row"><span class="mut">Device</span><span class="pos">✓ Verified</span></div></div>`}
 async function wallet(){const days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],c=S.cfg;
- $("#v").innerHTML=`<div class="card"><h2>Withdraw</h2><p class="mut">Minimum ${cur()}${c.min_withdrawal} · ${c.withdrawal_open?c.withdrawal_days.map(d=>days[d]).join(", "):"Closed"}</p>
- <input id="wa" type="number" inputmode="numeric" placeholder="Amount"><input id="wp" inputmode="numeric" placeholder="Phone number for airtime"><select id="wn"><option>MTN</option><option>Airtel</option><option>Glo</option><option>9mobile</option></select><button onclick="withdraw()">Request withdrawal</button></div><div class="card" id="h">…</div>`;
- const h=await api("history");$("#h").innerHTML="<h2>History</h2>"+(h.tx.map(t=>`<div class="row"><span>${esc(t.type)} <span class="mut">${new Date(t.created_at).toLocaleDateString()}</span></span><span class="${t.amount>0?"pos":"neg"}">${t.amount>0?"+":""}${t.amount}</span></div>`).join("")||'<p class="mut">No activity yet. Redeem a promo code to start.</p>')}
+ $("#v").innerHTML=`<h2>Withdraw</h2><p class="mut">Minimum ${cur()}${c.min_withdrawal} · ${c.withdrawal_open?c.withdrawal_days.map(d=>days[d]).join(", "):"Closed"}</p>
+ <input id="wa" type="number" inputmode="numeric" placeholder="Amount"><input id="wp" inputmode="numeric" placeholder="Phone number for airtime"><select id="wn"><option>MTN</option><option>Airtel</option><option>Glo</option><option>9mobile</option></select><button onclick="withdraw()">Request withdrawal</button><div class="card" id="h" style="margin-top:14px">…</div>`;
+ const h=await api("history");$("#h").innerHTML="<h2>History</h2>"+(h.tx.map(t=>`<div class="row"><span>${esc(t.type)} <span class="mut">${new Date(t.created_at).toLocaleDateString()}</span></span><span class="${t.amount>0?"pos":"neg"}">${t.amount>0?"+":""}${t.amount}</span></div>`).join("")||'<p class="mut">No activity yet.</p>')}
 async function withdraw(){await call("withdraw",{amount:$("#wa").value,phone:$("#wp").value,network:$("#wn").value},"Request sent");await refresh()}
 /* ---- Admin ---- */
 async function admin(){const st=await api("admin_stats");$("#v").innerHTML=`<div class="stats"><div><b>${st.users}</b>Users</div><div><b>${st.joined}</b>In channel</div><div><b>${st.pending}</b>Pending payouts</div><div><b>${st.promos}</b>Promo codes</div></div>
